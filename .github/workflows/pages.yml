@@ -29,6 +29,8 @@ jobs:
           echo "$(dirname "$(find "$RUNNER_TEMP" -name cook -type f | head -n 1)")" >> "$GITHUB_PATH"
       - name: Build site
         run: cook build web "$OUTPUT_DIR" --repo-url "${{ github.server_url }}/${{ github.repository }}"
+      - name: Replace icons
+        run: cp .site/favicon/* "$OUTPUT_DIR/static/"
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
