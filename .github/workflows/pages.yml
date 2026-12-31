@@ -17,6 +17,7 @@ concurrency:
 env:
   COOK_VERSION: 0.42.0
   OUTPUT_DIR: _site
+  BASE_PATH: /${{ github.event.repository.name }}/
 
 jobs:
   build:
@@ -31,6 +32,14 @@ jobs:
         run: cook build web "$OUTPUT_DIR" --repo-url "${{ github.server_url }}/${{ github.repository }}"
       - name: Replace icons
         run: cp .site/favicon/* "$OUTPUT_DIR/static/"
+      - name: Add PWA support
+        run: |
+          manifest="$OUTPUT_DIR/static/site.webmanifest"
+          jq --arg base "$BASE_PATH" '.start_url = $base | .scope = $base | .icons[].src |= $base + ltrimstr("/")' "$manifest" > "$manifest.tmp"
+          mv "$manifest.tmp" "$manifest"
+          cp .site/sw.js "$OUTPUT_DIR/"
+          cp .site/register-sw.js "$OUTPUT_DIR/static/"
+          find "$OUTPUT_DIR" -name '*.html' -print0 | xargs -0 sed -i "s|</head>|<script src=\"${BASE_PATH}static/register-sw.js\"></script></head>|"
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
