@@ -18,6 +18,7 @@ env:
   COOK_VERSION: 0.42.0
   OUTPUT_DIR: _site
   BASE_PATH: /${{ github.event.repository.name }}/
+  APP_NAME: Raccacoonie
 
 jobs:
   build:
@@ -35,7 +36,7 @@ jobs:
       - name: Add PWA support
         run: |
           manifest="$OUTPUT_DIR/static/site.webmanifest"
-          jq --arg base "$BASE_PATH" '.start_url = $base | .scope = $base | .icons[].src |= $base + ltrimstr("/")' "$manifest" > "$manifest.tmp"
+          jq --arg base "$BASE_PATH" --arg name "$APP_NAME" '.name = $name | .short_name = $name | .start_url = $base | .scope = $base | .icons[].src |= $base + ltrimstr("/")' "$manifest" > "$manifest.tmp"
           mv "$manifest.tmp" "$manifest"
           cp .site/sw.js "$OUTPUT_DIR/"
           cp .site/register-sw.js "$OUTPUT_DIR/static/"
