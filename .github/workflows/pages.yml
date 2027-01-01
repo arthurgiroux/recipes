@@ -40,7 +40,7 @@ jobs:
           mv "$manifest.tmp" "$manifest"
           cp .site/sw.js "$OUTPUT_DIR/"
           cp .site/register-sw.js "$OUTPUT_DIR/static/"
-          find "$OUTPUT_DIR" -name '*.html' -print0 | xargs -0 sed -i "s|</head>|<script src=\"${BASE_PATH}static/register-sw.js\"></script></head>|"
+          find "$OUTPUT_DIR" -name '*.html' -print0 | xargs -0 sed -i "s|</head>|<meta name=\"apple-mobile-web-app-capable\" content=\"yes\"><meta name=\"apple-mobile-web-app-title\" content=\"${APP_NAME}\"><script src=\"${BASE_PATH}static/register-sw.js\"></script></head>|"
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
